@@ -1,0 +1,69 @@
+name: Build ShelterSafe APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Ensure Android launcher icons and Gradle wrapper exist
+        run: |
+          flutter create . --project-name sheltersafe --org com.sheltersafe --platforms=android
+          rm -f android/settings.gradle.kts android/build.gradle.kts android/app/build.gradle.kts
+          rm -rf android/app/src/main/kotlin/com/sheltersafe/sheltersafe
+
+      - name: Install Flutter packages
+        run: flutter pub get
+
+      - name: Analyze project
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run unit and widget tests
+        run: flutter test
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Prepare ShelterSafe.apk
+        run: cp build/app/outputs/flutter-apk/app-release.apk ShelterSafe.apk
+
+      - name: Upload downloadable APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShelterSafe-release-apk
+          path: ShelterSafe.apk
+          if-no-files-found: error
+
+      - name: Publish direct APK download release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: ShelterSafe v1.0.0
+          body: |
+            Release build of **ShelterSafe** — Disaster Safety, Emergency Shelter Guide, Learning, Quizzes, Checklists & Verified India Emergency Contacts.
+
+            Download `ShelterSafe.apk` below to install on Android.
+          files: ShelterSafe.apk
+          make_latest: 'true'

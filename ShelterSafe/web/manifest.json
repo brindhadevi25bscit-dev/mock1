@@ -1,0 +1,12 @@
+{
+  "name": "ShelterSafe",
+  "short_name": "ShelterSafe",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0B6E7D",
+  "theme_color": "#0B6E7D",
+  "description": "Disaster safety guides, emergency shelter info, interactive quizzes, checklists, and verified emergency contacts.",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "icons": []
+}
